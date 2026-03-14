@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projet Gil 3.0</title>
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --card: #ffffff;
+      --text: #111111;
+      --muted: #666666;
+      --line: #e5e5e5;
+      --dark: #111111;
+      --dark-2: #4b5563;
+      --soft: #f7f7f7;
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--dark), var(--dark-2));
+      color: white;
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.18);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      font-size: 14px;
+    }
+
+    h1 {
+      margin: 16px 0 8px;
+      font-size: 34px;
+      line-height: 1.05;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: rgba(255,255,255,0.9);
+      max-width: 780px;
+    }
+
+    .top-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+      max-width: 340px;
+    }
+
+    .top-stat {
+      border-radius: 18px;
+      background: rgba(255,255,255,0.12);
+      padding: 14px;
+    }
+
+    .top-stat small {
+      display: block;
+      color: rgba(255,255,255,0.7);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      font-size: 11px;
+    }
+
+    .top-stat strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 24px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .left-col, .right-col {
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 10px;
+    }
+
+    .day-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+
+    .day-btn.active {
+      background: var(--dark);
+      color: white;
+      border-color: var(--dark);
+      box-shadow: 0 10px 22px rgba(0,0,0,0.18);
+    }
+
+    .day-btn .focus { font-size: 13px; color: var(--muted); }
+    .day-btn.active .focus { color: rgba(255,255,255,.72); }
+    .day-btn .line { margin-top: 8px; font-size: 14px; }
+
+    .mini-agenda {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0,1fr));
+      gap: 8px;
+    }
+
+    .mini-day {
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 14px;
+      padding: 10px 8px;
+      font-size: 12px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .mini-day.active {
+      background: var(--dark);
+      color: white;
+      border-color: var(--dark);
+    }
+
+    .muted { color: var(--muted); }
+    .soft-box {
+      background: var(--soft);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .progress-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--line);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--dark);
+      border-radius: 999px;
+      width: 0;
+      transition: width .2s ease;
+    }
+
+    .check-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .check-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--soft);
+      border-radius: 14px;
+      padding: 12px;
+      gap: 12px;
+    }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #d6d6d6;
+      background: white;
+      font: inherit;
+    }
+
+    .stack { display: grid; gap: 10px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    button.primary, button.secondary {
+      border-radius: 12px;
+      padding: 11px 14px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--dark);
+      color: white;
+      border: none;
+    }
+
+    button.secondary {
+      background: white;
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0,1fr));
+      gap: 8px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 14px;
+      padding: 10px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .tab-btn.active {
+      background: var(--dark);
+      border-color: var(--dark);
+      color: white;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0,1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .calendar-head {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .calendar-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--soft);
+      font-size: 14px;
+    }
+
+    .calendar-cell.empty {
+      background: transparent;
+    }
+
+    .calendar-cell.today {
+      background: var(--dark);
+      color: white;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .history-item {
+      border-radius: 16px;
+      background: var(--soft);
+      padding: 14px;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: white;
+      border: 1px solid var(--line);
+      font-size: 12px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 240px;
+      display: block;
+      background: white;
+      border-radius: 12px;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--soft);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .list-box { display: grid; gap: 10px; }
+    .list-box .soft-box { font-size: 14px; }
+
+    @media (max-width: 920px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      h1 { font-size: 28px; }
+      .week-grid { grid-template-columns: 1fr; }
+      .mini-agenda { grid-template-columns: repeat(4, minmax(0,1fr)); }
+      .tab-bar { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div class="pill">🏆 Projet Gil 3.0</div>
+      <h1>Projet Gil 3.0</h1>
+      <p class="subtitle">Acompanhe agenda, abdômen, corrida, capoeira, hidratação, peso, cintura, consistência e a missão de 3 meses sem açúcar em um só lugar.</p>
+      <div class="top-stats">
+        <div class="top-stat">
+          <small>Meta diária</small>
+          <strong id="dailyTop">0%</strong>
+        </div>
+        <div class="top-stat">
+          <small>Sem açúcar</small>
+          <strong id="sugarTop">12/90</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">📅 Agenda conectada</div>
+      <div class="mini-agenda" id="miniAgenda"></div>
+    </section>
+
+    <div class="main-grid">
+      <div class="left-col">
+        <section class="card">
+          <div class="card-title">🗓️ Agenda da semana</div>
+          <div class="week-grid" id="weekGrid"></div>
+        </section>
+
+        <section class="card">
+          <div class="tab-bar">
+            <button class="tab-btn active" data-tab="today">Hoje</button>
+            <button class="tab-btn" data-tab="metrics">Métricas</button>
+            <button class="tab-btn" data-tab="calendar">Calendário</button>
+            <button class="tab-btn" data-tab="charts">Gráficos</button>
+            <button class="tab-btn" data-tab="mission">Missão</button>
+          </div>
+        </section>
+
+        <section class="tab-panel active" id="tab-today">
+          <div class="card">
+            <div class="card-title">🎯 Foco do dia</div>
+            <div class="stack">
+              <div class="soft-box"><strong id="focusDayName">Segunda</strong></div>
+              <div class="soft-box"><span class="muted">Manhã</span><div id="focusMorning"></div></div>
+              <div class="soft-box"><span class="muted">Noite</span><div id="focusEvening"></div></div>
+              <div class="soft-box" id="workoutBox"></div>
+            </div>
+
+            <div style="margin-top:16px; display:flex; justify-content:space-between; gap:10px; font-size:14px;">
+              <span>Checklist diário</span>
+              <span id="checkCount">0/5</span>
+            </div>
+            <div class="progress-bar" style="margin-top:8px;"><div class="progress-fill" id="dailyProgressBar"></div></div>
+
+            <div class="check-list">
+              <label class="check-item"><span>💧 2 a 2,5L de água</span><input type="checkbox" id="check-water"></label>
+              <label class="check-item"><span>🍗 Proteína nas refeições</span><input type="checkbox" id="check-protein"></label>
+              <label class="check-item"><span>🔥 Sem açúcar hoje</span><input type="checkbox" id="check-noSugar"></label>
+              <label class="check-item"><span>🚶 Movimento / passos</span><input type="checkbox" id="check-movement"></label>
+              <label class="check-item"><span>😴 Sono e recuperação</span><input type="checkbox" id="check-sleep"></label>
+            </div>
+
+            <div style="margin-top:16px;">
+              <input type="text" id="notes" placeholder="Notas do dia" />
+            </div>
+
+            <div class="btn-row" style="margin-top:12px;">
+              <button class="primary" id="saveCheckin">Salvar check-in de hoje</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-metrics">
+          <div class="card">
+            <div class="card-title">📏 Métricas rápidas</div>
+            <div class="stack">
+              <input type="number" id="weight" placeholder="Peso atual (kg)" step="0.1" />
+              <input type="number" id="waist" placeholder="Cintura (cm)" step="0.1" />
+              <input type="number" id="waterMl" placeholder="Água por dia (ml)" step="1" />
+            </div>
+            <div class="btn-row" style="margin-top:12px;">
+              <button class="primary" id="saveMetrics">Salvar semana no gráfico</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-calendar">
+          <div class="card">
+            <div class="card-title">🗓️ Calendário mensal</div>
+            <div class="muted" id="monthLabel"></div>
+            <div class="calendar-grid" id="calendarHead"></div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+          </div>
+          <div class="card" style="margin-top:16px;">
+            <div class="card-title">📝 Histórico diário</div>
+            <div class="history-list" id="historyList"></div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-charts">
+          <div class="card">
+            <div class="card-title">📈 Evolução corporal</div>
+            <canvas id="lineChart" width="900" height="240"></canvas>
+          </div>
+          <div class="card" style="margin-top:16px;">
+            <div class="card-title">📊 Consistência semanal</div>
+            <canvas id="barChart" width="900" height="240"></canvas>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-mission">
+          <div class="card">
+            <div class="card-title">🎯 Missão: 3 meses sem açúcar</div>
+            <div style="display:flex; justify-content:space-between; gap:10px; font-size:14px;">
+              <span>Progresso da missão</span>
+              <span id="sugarMissionText">12 de 90 dias</span>
+            </div>
+            <div class="progress-bar" style="margin-top:8px;"><div class="progress-fill" id="sugarProgressBar"></div></div>
+            <div class="btn-row" style="margin-top:12px;">
+              <button class="primary" id="addSugarDay">Marcar +1 dia sem açúcar</button>
+              <button class="secondary" id="removeSugarDay">Remover 1 dia</button>
+            </div>
+          </div>
+          <div class="card" style="margin-top:16px;">
+            <div class="card-title">📱 Como usar no celular</div>
+            <div class="list-box">
+              <div class="soft-box"><strong>iPhone</strong><br>Abra no Safari, toque em compartilhar e escolha <em>Adicionar à Tela de Início</em>.</div>
+              <div class="soft-box"><strong>Android</strong><br>Abra no Chrome, toque no menu e escolha <em>Adicionar à tela inicial</em> ou <em>Instalar app</em>.</div>
+              <div class="soft-box"><strong>Dica</strong><br>Faça seu check-in uma vez por dia e atualize peso/cintura 1 vez por semana.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="right-col">
+        <section class="card">
+          <div class="card-title">⭐ Metas centrais</div>
+          <div class="list-box">
+            <div class="soft-box">Ganhar músculo</div>
+            <div class="soft-box">Eliminar a pochete</div>
+            <div class="soft-box">Abdômen mais definido</div>
+            <div class="soft-box">Mais ativo fisicamente</div>
+            <div class="soft-box">Melhor nível alimentar</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">⚡ Resumo rápido</div>
+          <div class="stack">
+            <div class="summary-item"><span class="muted">Peso</span><strong id="summaryWeight">72.5 kg</strong></div>
+            <div class="summary-item"><span class="muted">Cintura</span><strong id="summaryWaist">84 cm</strong></div>
+            <div class="summary-item"><span class="muted">Água</span><strong id="summaryWater">2200 ml</strong></div>
+            <div class="summary-item"><span class="muted">Missão açúcar</span><strong id="summarySugar">12/90 dias</strong></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">✅ Check-in rápido</div>
+          <div class="list-box">
+            <div class="soft-box">Abra o app 1 vez por dia</div>
+            <div class="soft-box">Marque seus 5 hábitos</div>
+            <div class="soft-box">Salve o check-in</div>
+            <div class="soft-box">Atualize peso e cintura 1 vez por semana</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'projet-gil-3-0-single';
+
+    const weeklyPlan = [
+      { day: 'Segunda', short: 'Seg', morning: 'Academia', evening: 'Abdos A', focus: 'Força + core', training: true },
+      { day: 'Terça', short: 'Ter', morning: 'Abdos B', evening: 'Corrida', focus: 'Core + cardio', training: true },
+      { day: 'Quarta', short: 'Qua', morning: 'Descanso', evening: 'Descanso', focus: 'Recuperação', training: false },
+      { day: 'Quinta', short: 'Qui', morning: 'Livre', evening: 'Capoeira', focus: 'Mobilidade + cardio', training: true },
+      { day: 'Sexta', short: 'Sex', morning: 'Academia', evening: 'Abdos C', focus: 'Força + core', training: true },
+      { day: 'Sábado', short: 'Sab', morning: 'Atividade leve', evening: 'Livre', focus: 'Recuperação ativa', training: true },
+      { day: 'Domingo', short: 'Dom', morning: 'Descanso', evening: 'Descanso', focus: 'Reset', training: false }
+    ];
+
+    const abWorkouts = {
+      'Abdos A': ['Prancha 3x 30-40s', 'Prancha lateral 3x 20-30s/lado', 'Dead bug 3x 10/lado', 'Crunch 3x 15', 'Elevação de pernas 3x 10'],
+      'Abdos B': ['Prancha 3x 40s', 'Prancha lateral 3x 25s/lado', 'Dead bug 3x 12/lado', 'Crunch 3x 18', 'Elevação de pernas 3x 12'],
+      'Abdos C': ['Prancha 3x 45s', 'Prancha lateral 3x 30s/lado', 'Dead bug 3x 12/lado', 'Crunch 3x 20', 'Elevação de pernas 3x 12-15']
+    };
+
+    const defaultHistory = [
+      { week: 'S1', peso: 72.5, cintura: 84, agua: 2200 },
+      { week: 'S2', peso: 72.2, cintura: 83.5, agua: 2300 },
+      { week: 'S3', peso: 72.0, cintura: 83, agua: 2400 },
+      { week: 'S4', peso: 71.8, cintura: 82.5, agua: 2400 }
+    ];
+
+    const consistencyData = [
+      { name: 'Seg', score: 80 },
+      { name: 'Ter', score: 90 },
+      { name: 'Qua', score: 100 },
+      { name: 'Qui', score: 85 },
+      { name: 'Sex', score: 88 },
+      { name: 'Sab', score: 70 },
+      { name: 'Dom', score: 100 }
+    ];
+
+    const todayIndex = (() => {
+      const d = new Date().getDay();
+      return d === 0 ? 6 : d - 1;
+    })();
+
+    let state = {
+      selectedDay: todayIndex,
+      checks: { water: false, protein: false, noSugar: false, movement: false, sleep: false },
+      weight: '72.5',
+      waist: '84',
+      waterMl: '2200',
+      notes: '',
+      sugarDays: 12,
+      goalDays: 90,
+      history: defaultHistory,
+      dailyHistory: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed };
+      } catch (e) {
+        console.error('Erro ao carregar', e);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function $(id) { return document.getElementById(id); }
+
+    function renderMiniAgenda() {
+      const el = $('miniAgenda');
+      el.innerHTML = '';
+      weeklyPlan.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'mini-day' + (state.selectedDay === idx ? ' active' : '');
+        btn.innerHTML = `<div>${item.short}</div><div style="margin-top:6px; opacity:.8;">${item.training ? 'Ativo' : 'Off'}</div>`;
+        btn.onclick = () => { state.selectedDay = idx; saveState(); renderAll(); };
+        el.appendChild(btn);
+      });
+    }
+
+    function renderWeekGrid() {
+      const el = $('weekGrid');
+      el.innerHTML = '';
+      weeklyPlan.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'day-btn' + (state.selectedDay === idx ? ' active' : '');
+        btn.innerHTML = `
+          <div style="font-weight:700;">${item.day}</div>
+          <div class="focus">${item.focus}</div>
+          <div class="line">Manhã: ${item.morning}</div>
+          <div class="line">Noite: ${item.evening}</div>
+        `;
+        btn.onclick = () => { state.selectedDay = idx; saveState(); renderAll(); };
+        el.appendChild(btn);
+      });
+    }
+
+    function renderFocus() {
+      const day = weeklyPlan[state.selectedDay];
+      $('focusDayName').textContent = day.day;
+      $('focusMorning').textContent = day.morning;
+      $('focusEvening').textContent = day.evening;
+      const workout = day.morning.startsWith('Abdos') ? day.morning : (day.evening.startsWith('Abdos') ? day.evening : null);
+      $('workoutBox').innerHTML = workout
+        ? `<span class="muted">Treino detalhado</span><div style="margin-top:6px; font-weight:700;">${workout}</div><ul style="margin:10px 0 0 18px; padding:0;">${abWorkouts[workout].map(i => `<li style="margin:6px 0;">${i}</li>`).join('')}</ul>`
+        : `<span class="muted">Treino detalhado</span><div style="margin-top:6px;">Sem treino abdominal específico neste dia.</div>`;
+    }
+
+    function renderChecks() {
+      ['water', 'protein', 'noSugar', 'movement', 'sleep'].forEach((key) => {
+        const input = $('check-' + key);
+        input.checked = !!state.checks[key];
+        input.onchange = () => {
+          state.checks[key] = input.checked;
+          saveState();
+          renderProgress();
+        };
+      });
+      $('notes').value = state.notes;
+      $('notes').oninput = (e) => {
+        state.notes = e.target.value;
+        saveState();
+      };
+    }
+
+    function renderProgress() {
+      const total = Object.values(state.checks).filter(Boolean).length;
+      const pct = Math.round((total / 5) * 100);
+      $('checkCount').textContent = `${total}/5`;
+      $('dailyProgressBar').style.width = pct + '%';
+      $('dailyTop').textContent = pct + '%';
+    }
+
+    function renderSugar() {
+      const pct = Math.round((state.sugarDays / state.goalDays) * 100);
+      $('sugarProgressBar').style.width = pct + '%';
+      $('sugarMissionText').textContent = `${state.sugarDays} de ${state.goalDays} dias`;
+      $('sugarTop').textContent = `${state.sugarDays}/${state.goalDays}`;
+      $('summarySugar').textContent = `${state.sugarDays}/${state.goalDays} dias`;
+    }
+
+    function renderMetrics() {
+      $('weight').value = state.weight;
+      $('waist').value = state.waist;
+      $('waterMl').value = state.waterMl;
+      $('summaryWeight').textContent = `${state.weight} kg`;
+      $('summaryWaist').textContent = `${state.waist} cm`;
+      $('summaryWater').textContent = `${state.waterMl} ml`;
+
+      $('weight').oninput = (e) => { state.weight = e.target.value; saveState(); renderMetrics(); };
+      $('waist').oninput = (e) => { state.waist = e.target.value; saveState(); renderMetrics(); };
+      $('waterMl').oninput = (e) => { state.waterMl = e.target.value; saveState(); renderMetrics(); };
+    }
+
+    function renderCalendar() {
+      const now = new Date();
+      $('monthLabel').textContent = now.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      $('calendarHead').innerHTML = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab', 'Dom'].map(d => `<div class="calendar-head">${d}</div>`).join('');
+
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const cells = [];
+      for (let i = 0; i < startOffset; i++) cells.push(null);
+      for (let d = 1; d <= lastDay.getDate(); d++) cells.push(d);
+      while (cells.length % 7 !== 0) cells.push(null);
+
+      $('calendarGrid').innerHTML = cells.map(day => {
+        if (!day) return '<div class="calendar-cell empty"></div>';
+        const cls = day === now.getDate() ? 'calendar-cell today' : 'calendar-cell';
+        return `<div class="${cls}">${day}</div>`;
+      }).join('');
+    }
+
+    function renderHistory() {
+      const el = $('historyList');
+      if (!state.dailyHistory.length) {
+        el.innerHTML = '<div class="soft-box">Nenhum check-in salvo ainda.</div>';
+        return;
+      }
+      el.innerHTML = state.dailyHistory.map(entry => `
+        <div class="history-item">
+          <div class="history-top">
+            <strong>${entry.date}</strong>
+            <span class="badge">${entry.progress}%</span>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:8px; margin-top:10px; font-size:14px;">
+            <div>Peso: ${entry.weight} kg</div>
+            <div>Cintura: ${entry.waist} cm</div>
+            <div>Água: ${entry.waterMl} ml</div>
+            <div>Sem açúcar: ${entry.sugar}</div>
+          </div>
+          ${entry.notes ? `<div style="margin-top:8px; color:var(--muted); font-size:14px;">${entry.notes}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function drawLineChart() {
+      const canvas = $('lineChart');
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = 240 * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, 240);
+
+      const padding = 36;
+      const chartW = rect.width - padding * 2;
+      const chartH = 240 - padding * 2;
+      const data = state.history;
+      const vals = data.flatMap(d => [d.peso, d.cintura]);
+      const min = Math.min(...vals) - 1;
+      const max = Math.max(...vals) + 1;
+
+      ctx.strokeStyle = '#dddddd';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 4; i++) {
+        const y = padding + (chartH / 3) * i;
+        ctx.beginPath();
+        ctx.moveTo(padding, y);
+        ctx.lineTo(padding + chartW, y);
+        ctx.stroke();
+      }
+
+      function getXY(index, value) {
+        const x = padding + (chartW * index) / Math.max(1, data.length - 1);
+        const y = padding + chartH - ((value - min) / (max - min)) * chartH;
+        return [x, y];
+      }
+
+      function drawSeries(key, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        data.forEach((item, i) => {
+          const [x, y] = getXY(i, item[key]);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        data.forEach((item, i) => {
+          const [x, y] = getXY(i, item[key]);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      drawSeries('peso', '#111111');
+      drawSeries('cintura', '#666666');
+
+      ctx.fillStyle = '#666666';
+      ctx.font = '12px Inter, Arial';
+      data.forEach((item, i) => {
+        const [x] = getXY(i, item.peso);
+        ctx.fillText(item.week, x - 8, 225);
+      });
+
+      ctx.fillStyle = '#111111';
+      ctx.fillRect(rect.width - 150, 20, 12, 12);
+      ctx.fillStyle = '#333333';
+      ctx.fillText('Peso', rect.width - 130, 30);
+      ctx.fillStyle = '#666666';
+      ctx.fillRect(rect.width - 80, 20, 12, 12);
+      ctx.fillStyle = '#333333';
+      ctx.fillText('Cintura', rect.width - 60, 30);
+    }
+
+    function drawBarChart() {
+      const canvas = $('barChart');
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = 240 * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, 240);
+
+      const padding = 36;
+      const chartW = rect.width - padding * 2;
+      const chartH = 240 - padding * 2;
+      const barW = chartW / consistencyData.length * 0.58;
+
+      ctx.strokeStyle = '#dddddd';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 5; i++) {
+        const y = padding + (chartH / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(padding, y);
+        ctx.lineTo(padding + chartW, y);
+        ctx.stroke();
+      }
+
+      consistencyData.forEach((item, i) => {
+        const x = padding + (chartW / consistencyData.length) * i + 10;
+        const h = (item.score / 100) * chartH;
+        const y = padding + chartH - h;
+        ctx.fillStyle = '#111111';
+        roundRect(ctx, x, y, barW, h, 10, true, false);
+        ctx.fillStyle = '#666666';
+        ctx.font = '12px Inter, Arial';
+        ctx.fillText(item.name, x + 6, 225);
+      });
+    }
+
+    function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+      if (typeof radius === 'number') radius = { tl: radius, tr: radius, br: 0, bl: 0 };
+      ctx.beginPath();
+      ctx.moveTo(x + radius.tl, y);
+      ctx.lineTo(x + width - radius.tr, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius.tr);
+      ctx.lineTo(x + width, y + height);
+      ctx.lineTo(x, y + height);
+      ctx.lineTo(x, y + radius.tl);
+      ctx.quadraticCurveTo(x, y, x + radius.tl, y);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    function bindTabs() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          $('tab-' + btn.dataset.tab).classList.add('active');
+          if (btn.dataset.tab === 'charts') {
+            setTimeout(() => { drawLineChart(); drawBarChart(); }, 50);
+          }
+        };
+      });
+    }
+
+    function bindActions() {
+      $('saveMetrics').onclick = () => {
+        const nextWeek = 'S' + (state.history.length + 1);
+        state.history.push({
+          week: nextWeek,
+          peso: Number(state.weight || 0),
+          cintura: Number(state.waist || 0),
+          agua: Number(state.waterMl || 0)
+        });
+        saveState();
+        drawLineChart();
+        alert('Semana salva no gráfico.');
+      };
+
+      $('addSugarDay').onclick = () => {
+        state.sugarDays = Math.min(state.goalDays, state.sugarDays + 1);
+        saveState();
+        renderSugar();
+      };
+
+      $('removeSugarDay').onclick = () => {
+        state.sugarDays = Math.max(0, state.sugarDays - 1);
+        saveState();
+        renderSugar();
+      };
+
+      $('saveCheckin').onclick = () => {
+        const total = Object.values(state.checks).filter(Boolean).length;
+        const pct = Math.round((total / 5) * 100);
+        const today = new Date().toLocaleDateString('pt-BR');
+        const entry = {
+          date: today,
+          progress: pct,
+          weight: state.weight,
+          waist: state.waist,
+          waterMl: state.waterMl,
+          notes: state.notes,
+          sugar: state.checks.noSugar ? 'Sim' : 'Não'
+        };
+        state.dailyHistory = [entry, ...state.dailyHistory.filter(i => i.date !== today)].slice(0, 20);
+        saveState();
+        renderHistory();
+        alert('Check-in salvo com sucesso.');
+      };
+    }
+
+    function renderAll() {
+      renderMiniAgenda();
+      renderWeekGrid();
+      renderFocus();
+      renderChecks();
+      renderProgress();
+      renderSugar();
+      renderMetrics();
+      renderCalendar();
+      renderHistory();
+      setTimeout(() => { drawLineChart(); drawBarChart(); }, 50);
+    }
+
+    loadState();
+    bindTabs();
+    bindActions();
+    renderAll();
+    window.addEventListener('resize', () => { drawLineChart(); drawBarChart(); });
+  </script>
+</body>
+</html>
